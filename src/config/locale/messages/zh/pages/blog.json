@@ -17,6 +17,12 @@
     "all": "全部",
     "no_content": "暂无内容",
     "crumb": "博客",
-    "toc": "目录"
+    "toc": "目录",
+    "cta_title": "制作你自己的 Rumpelstiltskin 视频",
+    "cta_description": "上传一张照片、选个场景，几分钟得到原版病毒式风格的 9 秒跳舞视频。",
+    "cta_button": "打开生成器",
+    "cta_end_title": "想亲手试一试？",
+    "cta_end_description": "照片、场景、画幅——完整流程都在生成器里。大约十分钟，不需要任何剪辑技能。",
+    "cta_end_button": "开始制作"
   }
 }

@@ -1,11 +1,12 @@
 import { envConfigs } from '@/config';
-import { AIMediaType } from '@/extensions/ai';
+import { AIMediaType, AITaskStatus } from '@/extensions/ai';
 import { getUuid } from '@/shared/lib/hash';
 import { respData, respErr } from '@/shared/lib/resp';
 import { createAITask, NewAITask } from '@/shared/models/ai_task';
 import { getRemainingCredits } from '@/shared/models/credit';
 import { getUserInfo } from '@/shared/models/user';
 import { getAIService } from '@/shared/services/ai';
+import { getModerationService } from '@/shared/services/moderation';
 
 export async function POST(request: Request) {
   try {
@@ -82,6 +83,27 @@ export async function POST(request: Request) {
       throw new Error('insufficient credits');
     }
 
+    // moderate user inputs (prompt text + uploaded images) before generation,
+    // blocked requests never reach the provider and are never billed
+    const moderationService = await getModerationService();
+    if (moderationService) {
+      const inputResult = await moderationService.moderateGenerateInputs({
+        prompt,
+        options,
+      });
+      if (inputResult.status === 'flagged') {
+        return respErr(
+          'Your content failed the safety review. Please adjust your prompt or image and try again.'
+        );
+      }
+      if (inputResult.status !== 'passed') {
+        // fail-closed: never generate unreviewed content
+        return respErr(
+          'Safety review is temporarily unavailable, please try again in a moment.'
+        );
+      }
+    }
+
     const callbackUrl = `${envConfigs.app_url}/api/ai/notify/${provider}`;
 
     const params: any = {
@@ -98,6 +120,31 @@ export async function POST(request: Request) {
       throw new Error(
         `ai generate failed, mediaType: ${mediaType}, provider: ${provider}, model: ${model}`
       );
+    }
+
+    // providers that return finished content synchronously (e.g. gemini) skip
+    // the query polling, so moderate their outputs before the task is created
+    // and billed
+    if (
+      moderationService &&
+      result.taskStatus === AITaskStatus.SUCCESS &&
+      result.taskInfo
+    ) {
+      const outputResult = await moderationService.moderateTaskOutputs(
+        result.taskInfo
+      );
+      if (outputResult.status === 'flagged') {
+        return respErr(
+          'The generated content failed the safety review. Please adjust and try again.'
+        );
+      }
+      if (outputResult.status !== 'passed') {
+        return respErr(
+          'Safety review is temporarily unavailable, please try again in a moment.'
+        );
+      }
+      // persist the verdict so query polls skip re-moderation
+      result.taskInfo.moderation = { status: 'passed' };
     }
 
     // create ai task

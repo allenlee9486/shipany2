@@ -17,6 +17,12 @@
     "all": "All",
     "no_content": "No Content",
     "crumb": "Blog",
-    "toc": "Table of Contents"
+    "toc": "Table of Contents",
+    "cta_title": "Make Your Own Rumpelstiltskin Video",
+    "cta_description": "Upload one photo, pick a scene, and get a 9-second dance video in the original viral style.",
+    "cta_button": "Open the Generator",
+    "cta_end_title": "Ready to try it?",
+    "cta_end_description": "Photos, scene, format — the whole workflow lives in the generator. About ten minutes, no editing skills.",
+    "cta_end_button": "Create Your Video"
   }
 }

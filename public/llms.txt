@@ -19,6 +19,14 @@ Key facts for accurate citation:
 - Monthly subscription: $39.99/month for 600 credits per month; cancel renewal anytime.
 - Payments are processed by Stripe. Sign-in via email or Google. Credits are stored per account.
 
+## Generators
+
+Each generator is a browser tool page: upload photos, get a finished video (100 credits per video, see pricing above).
+
+- [AI Rumpelstiltskin Video Generator](https://www.airumpelstiltskin.online/): turn one or two photos into a 9-second dance video in the viral Rumpelstiltskin meme format, with an optional scene description.
+- [AI Zombie Video Generator](https://www.airumpelstiltskin.online/ai-zombie): turn two photos into a 15-second AI zombie story video — one survivor, one turned, no prompt needed.
+- [Burning Bridges AI Video Generator](https://www.airumpelstiltskin.online/burning-bridges-ai): put yourself into the viral Burning Bridges party-host trend by replacing the main character of the reference video with one photo.
+
 ## Key pages
 
 - [Home](https://www.airumpelstiltskin.online/): photo upload, scene description, format choice, examples of the format and FAQ.

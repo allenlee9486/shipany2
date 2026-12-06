@@ -39,6 +39,14 @@ export default async function LandingPage({
       '@type': 'Organization',
       name: envConfigs.app_name || 'AI Rumpelstiltskin',
     },
+    // matches the pricing page: $9.99 one-time packs up to $39.99/month
+    offers: {
+      '@type': 'AggregateOffer',
+      lowPrice: '9.99',
+      highPrice: '39.99',
+      priceCurrency: 'USD',
+      offerCount: '3',
+    },
   };
 
   // get page data

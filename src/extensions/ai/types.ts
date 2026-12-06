@@ -72,6 +72,15 @@ export enum AITaskStatus {
 }
 
 /**
+ * content moderation verdict, persisted in task info as the
+ * "already adjudicated" marker so polls skip re-moderation
+ */
+export interface AIModerationInfo {
+  status?: 'passed' | 'flagged' | 'error';
+  categories?: string[];
+}
+
+/**
  * AI task info
  */
 export interface AITaskInfo {
@@ -81,6 +90,7 @@ export interface AITaskInfo {
   status?: string; // provider task status
   errorCode?: string;
   errorMessage?: string;
+  moderation?: AIModerationInfo;
   createTime?: Date;
 }
 

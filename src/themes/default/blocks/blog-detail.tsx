@@ -1,7 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { TOCItems, TOCProvider } from 'fumadocs-ui/components/layout/toc';
-import { CalendarIcon, ListIcon } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  CalendarIcon,
+  ClapperboardIcon,
+  ListIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { MarkdownPreview } from '@/shared/blocks/common';
@@ -34,11 +40,11 @@ export function BlogDetail({ post }: { post: PostType }) {
   // Check if Author info should be shown
   const showAuthor = post.author_name || post.author_image || post.author_role;
 
-  // Calculate main content column span based on what sidebars are shown
+  // The right sidebar always shows the generator CTA card below the author
+  // (if any), so the main column leaves room for it either way
   const getMainColSpan = () => {
-    if (showToc && showAuthor) return 'lg:col-span-6';
-    if (showToc || showAuthor) return 'lg:col-span-9';
-    return 'lg:col-span-12';
+    if (showToc) return 'lg:col-span-6';
+    return 'lg:col-span-9';
   };
 
   return (
@@ -93,13 +99,30 @@ export function BlogDetail({ post }: { post: PostType }) {
                     )
                   )}
                 </article>
+
+                {/* End-of-article CTA banner */}
+                <div className="bg-muted/30 mt-12 rounded-lg border p-6 text-center">
+                  <h2 className="text-foreground mb-2 text-xl font-semibold">
+                    {t('cta_end_title')}
+                  </h2>
+                  <p className="text-muted-foreground mb-5 text-sm">
+                    {t('cta_end_description')}
+                  </p>
+                  <Link
+                    href="/#generator"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium transition-colors"
+                  >
+                    <ClapperboardIcon className="size-4" />
+                    {t('cta_end_button')}
+                  </Link>
+                </div>
               </div>
 
-              {/* Author Info - Right Sidebar */}
-              {showAuthor && (
-                <div className="lg:col-span-3">
-                  <div className="sticky top-24">
-                    <div className="bg-muted/30 rounded-lg p-6">
+              {/* Author Info + Generator CTA - Right Sidebar */}
+              <div className="lg:col-span-3">
+                <div className="sticky top-24">
+                  {showAuthor && (
+                    <div className="bg-muted/30 mb-4 rounded-lg p-6">
                       <div className="text-center">
                         {post.author_image && (
                           <div className="ring-foreground/10 mx-auto mb-4 aspect-square size-20 overflow-hidden rounded-xl border border-transparent shadow-md ring-1 shadow-black/15">
@@ -122,9 +145,29 @@ export function BlogDetail({ post }: { post: PostType }) {
                         )}
                       </div>
                     </div>
+                  )}
+
+                  {/* Generator CTA card */}
+                  <div className="bg-muted/30 rounded-lg border p-6 text-center">
+                    <div className="bg-primary/10 text-primary mx-auto mb-4 flex size-12 items-center justify-center rounded-full">
+                      <ClapperboardIcon className="size-6" />
+                    </div>
+                    <p className="text-foreground mb-2 font-semibold">
+                      {t('cta_title')}
+                    </p>
+                    <p className="text-muted-foreground mb-4 text-sm">
+                      {t('cta_description')}
+                    </p>
+                    <Link
+                      href="/#generator"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors"
+                    >
+                      {t('cta_button')}
+                      <ArrowRightIcon className="size-4" />
+                    </Link>
                   </div>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>

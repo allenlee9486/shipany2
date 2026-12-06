@@ -132,12 +132,8 @@ export function DanceGenerator({
       ? 'Negative: extra people, face drift, identity swap, morphing, flicker, text, watermark.'
       : String(w.prompt_negative);
 
-  const {
-    user,
-    isCheckSign,
-    setIsShowSignModal,
-    fetchUserCredits,
-  } = useAppContext();
+  const { user, isCheckSign, setIsShowSignModal, fetchUserCredits } =
+    useAppContext();
 
   const [isMounted, setIsMounted] = useState(false);
   const [photos, setPhotos] = useState<Record<number, PhotoState>>({});
@@ -163,6 +159,14 @@ export function DanceGenerator({
 
   useEffect(() => {
     setIsMounted(true);
+  }, []);
+
+  // prefill the scene from ?scene= — blog "try this scene" links land here
+  useEffect(() => {
+    const prefill = new URLSearchParams(window.location.search).get('scene');
+    if (prefill) {
+      setScene(prefill.slice(0, SCENE_MAX_LENGTH));
+    }
   }, []);
 
   const remainingCredits = user?.credits?.remainingCredits ?? 0;
@@ -192,7 +196,9 @@ export function DanceGenerator({
       return;
     }
     if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
-      toast.error(w.file_too_large || `Photo must be ${MAX_PHOTO_MB} MB or smaller`);
+      toast.error(
+        w.file_too_large || `Photo must be ${MAX_PHOTO_MB} MB or smaller`
+      );
       return;
     }
 
@@ -365,7 +371,8 @@ export function DanceGenerator({
 
     if (remainingCredits < costCredits) {
       toast.error(
-        w.insufficient || 'Insufficient credits. Please top up to keep creating.'
+        w.insufficient ||
+          'Insufficient credits. Please top up to keep creating.'
       );
       return;
     }
@@ -593,11 +600,11 @@ export function DanceGenerator({
                 {section.label}
               </p>
             )}
-            <h1 className="font-display mt-3 break-words text-4xl leading-[0.95] tracking-tight text-[#f2ead9] uppercase text-balance sm:text-5xl md:text-6xl">
+            <h1 className="font-display mt-3 text-4xl leading-[0.95] tracking-tight text-balance break-words text-[#f2ead9] uppercase sm:text-5xl md:text-6xl">
               {section.title}
             </h1>
             {section.description && (
-              <p className="mt-4 max-w-2xl text-base font-medium text-[#a89e8c] text-balance">
+              <p className="mt-4 max-w-2xl text-base font-medium text-balance text-[#a89e8c]">
                 {section.description}
               </p>
             )}
@@ -773,50 +780,50 @@ export function DanceGenerator({
             </div>
 
             {showScene && (
-            <div className="mt-7">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-sm font-bold text-[#f2ead9]">
-                  {w.scene_label}{' '}
-                  <span className="font-normal text-[#a89e8c]">
-                    {w.scene_optional}
+              <div className="mt-7">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-sm font-bold text-[#f2ead9]">
+                    {w.scene_label}{' '}
+                    <span className="font-normal text-[#a89e8c]">
+                      {w.scene_optional}
+                    </span>
                   </span>
-                </span>
-                <span className="font-mono text-[11px] text-[#a89e8c]">
-                  {scene.trim().length}/{SCENE_MAX_LENGTH}
-                </span>
+                  <span className="font-mono text-[11px] text-[#a89e8c]">
+                    {scene.trim().length}/{SCENE_MAX_LENGTH}
+                  </span>
+                </div>
+                <textarea
+                  value={scene}
+                  maxLength={SCENE_MAX_LENGTH}
+                  onChange={(e) => setScene(e.target.value)}
+                  placeholder={w.scene_placeholder}
+                  className="mt-3 min-h-24 w-full resize-none rounded-xl border border-[#3a2f1b]! bg-[#1a1409]! p-4 text-sm text-[#f2ead9] outline-none placeholder:text-[#6b6252] focus:border-[#f0b429]/60!"
+                />
               </div>
-              <textarea
-                value={scene}
-                maxLength={SCENE_MAX_LENGTH}
-                onChange={(e) => setScene(e.target.value)}
-                placeholder={w.scene_placeholder}
-                className="mt-3 min-h-24 w-full resize-none rounded-xl border border-[#3a2f1b]! bg-[#1a1409]! p-4 text-sm text-[#f2ead9] outline-none placeholder:text-[#6b6252] focus:border-[#f0b429]/60!"
-              />
-            </div>
             )}
 
             {showFormat && (
-            <div className="mt-7">
-              <span className="text-sm font-bold text-[#f2ead9]">
-                {w.format_label}
-              </span>
-              <select
-                value={aspectRatio}
-                onChange={(e) => setAspectRatio(e.target.value)}
-                className="mt-3 h-12 w-full rounded-xl border border-[#3a2f1b]! bg-[#1a1409]! px-3 text-sm text-[#f2ead9] outline-none focus:border-[#f0b429]/60!"
-              >
-                {formatOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              {w.format_hint && (
-                <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#6b6252]">
-                  {w.format_hint}
-                </p>
-              )}
-            </div>
+              <div className="mt-7">
+                <span className="text-sm font-bold text-[#f2ead9]">
+                  {w.format_label}
+                </span>
+                <select
+                  value={aspectRatio}
+                  onChange={(e) => setAspectRatio(e.target.value)}
+                  className="mt-3 h-12 w-full rounded-xl border border-[#3a2f1b]! bg-[#1a1409]! px-3 text-sm text-[#f2ead9] outline-none focus:border-[#f0b429]/60!"
+                >
+                  {formatOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                {w.format_hint && (
+                  <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#6b6252]">
+                    {w.format_hint}
+                  </p>
+                )}
+              </div>
             )}
 
             {/* cta + credits */}
@@ -888,21 +895,21 @@ export function DanceGenerator({
             className={cn(
               'flex flex-col rounded-2xl border border-[#3a2f1b] bg-[#211910] p-6 md:p-7',
               videoLeft
-                ? 'order-2 lg:order-none lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-start'
+                ? 'order-2 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start'
                 : ''
             )}
           >
             {(ex.title || resultVideoUrl) && (
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="font-display text-2xl tracking-tight text-[#f2ead9] uppercase md:text-3xl">
-                {ex.title}
-              </h3>
-              <span className="font-mono text-[11px] tracking-[0.14em] text-[#a89e8c] uppercase">
-                {resultVideoUrl
-                  ? ex.your_video_badge || 'Your video'
-                  : ex.badge || 'Example video'}
-              </span>
-            </div>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-display text-2xl tracking-tight text-[#f2ead9] uppercase md:text-3xl">
+                  {ex.title}
+                </h3>
+                <span className="font-mono text-[11px] tracking-[0.14em] text-[#a89e8c] uppercase">
+                  {resultVideoUrl
+                    ? ex.your_video_badge || 'Your video'
+                    : ex.badge || 'Example video'}
+                </span>
+              </div>
             )}
 
             <div className="mt-5">
